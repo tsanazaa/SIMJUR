@@ -1,9 +1,29 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+// MOCK SIDEBAR
+jest.mock("./components/sidebarDashboard/sidebarDashboard", () => ({
+  Sidebar: ({ onNavigate }: { onNavigate: (page: "dashboard" | "tor" | "lpj") => void }) => (
+    <div data-testid="sidebar">Sidebar</div>
+  ),
+}));
+
+// MOCK HALAMAN DASHBOARD
+jest.mock("./pages/dashboard/dashboard", () => ({
+  Dashboard: () => <div>Dashboard</div>,
+}));
+
+// MOCK HALAMAN TOR
+jest.mock("./pages/pengajuanTOR", () => ({
+  PengajuanTor: () => <div>Pengajuan TOR</div>,
+}));
+
+// MOCK HALAMAN LPJ
+jest.mock("./pages/pengajuanLPJ", () => ({
+  PengajuanLPJ: () => <div>Pengajuan LPJ</div>,
+}));
+
+test("renders dashboard by default", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText("Dashboard")).toBeInTheDocument();
 });

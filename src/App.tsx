@@ -1,15 +1,57 @@
-import React from "react";
+import React, { useState } from "react";
 import Logo from "./assets/LogoName2.svg";
 import Illustration from "./assets/Illustration.svg";
 import "./App.css";
 
+import { Dashboard } from "./pages/dashboard/dashboard";
+import { PengajuanTor } from "./pages/pengajuanTOR";
+import { PengajuanLPJ } from "./pages/pengajuanLPJ";
+import { Sidebar } from "./components/sidebarDashboard/sidebarDashboard";
+import { DetailPengajuanTor } from "./pages/detailPengajuanTOR";
+
 function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  const [page, setPage] = useState<
+    "dashboard" | "tor" | "lpj" | "torDetail"
+  >("dashboard");
+
+  const [selectedTorId, setSelectedTorId] = useState<string | null>(null);
+
+  if (loggedIn) {
+    return (
+      <div className="flex h-screen">
+        <Sidebar onNavigate={setPage} />
+
+        {page === "dashboard" && <Dashboard />}
+
+        {page === "tor" && (
+          <PengajuanTor
+            onSelect={(id) => {
+              setSelectedTorId(id);
+              setPage("torDetail");
+            }}
+          />
+        )}
+
+        {page === "lpj" && <PengajuanLPJ />}
+
+        {page === "torDetail" && selectedTorId && (
+          <DetailPengajuanTor
+            id={selectedTorId}
+            onBack={() => setPage("tor")}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center">
       <div className="w-full h-screen bg-white overflow-hidden shadow-2xl flex">
+
         {/* LEFT AREA */}
         <div className="w-1/2 p-2 flex flex-col">
-          {/* Logo + Text */}
           <div className="flex items-center space-x-[-0.5rem] mb-16">
             <img src={Logo} alt="SIMJUR" className="w-[130px]" />
             <h1 className="text-2xl text-[#285B49] font-orbitron font-black tracking-[0.5rem] leading-tight">
@@ -17,19 +59,13 @@ function App() {
             </h1>
           </div>
 
-          {/* Illustration */}
           <div className="flex items-center justify-center mt-8">
-            <img
-              src={Illustration}
-              alt="Illustration"
-              className="w-4/5 mb-20"
-            />
+            <img src={Illustration} alt="Illustration" className="w-4/5 mb-20" />
           </div>
         </div>
 
         {/* RIGHT AREA */}
         <div className="w-1/2 pt-4 relative flex items-center justify-center">
-          {/* Wave Background */}
           <div className="absolute inset-0 bg-gradient clip-wave"></div>
 
           <div className="relative z-10 text-white px-2 py-14 w-full flex flex-col h-full">
@@ -44,18 +80,24 @@ function App() {
                 <span className="font-semibold">Jurusan</span>
               </p>
             </div>
-            <div className="mt-16  ml-40 font-poppins space-y-11">
+
+            <div className="mt-16 ml-40 font-poppins space-y-11">
               <input
                 className="w-3/4 py-3 px-6 rounded-full bg-white text-gray-700 placeholder-gray-500 focus:outline-none"
                 placeholder="NIM / Email"
               />
+
               <input
                 type="password"
                 className="w-3/4 py-3 px-6 rounded-full bg-white text-gray-700 placeholder-gray-500 focus:outline-none"
                 placeholder="Password"
               />
+
               <div className="mr-32 flex justify-center">
-                <button className="w-52 py-3 text-xl rounded-full bg-white text-gray-900 font-semibold hover:bg-gray-200 transition">
+                <button
+                  onClick={() => setLoggedIn(true)}
+                  className="w-52 py-3 text-xl rounded-full bg-white text-gray-900 font-semibold hover:bg-gray-200 transition"
+                >
                   Login
                 </button>
               </div>
@@ -66,6 +108,7 @@ function App() {
             </p>
           </div>
         </div>
+
       </div>
     </div>
   );
